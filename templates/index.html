@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Excel Data Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Flask + pandas</p>
+        <h1>Dashboard Excel unifié</h1>
+        <p class="subtitle">Tous les fichiers présents dans <code>data/</code> et <code>reports/</code> sont fusionnés en mémoire avec leur source de fichier et de feuille.</p>
+      </div>
+      <div class="hero-actions">
+        <button class="button primary" id="refreshButton" type="button">Refresh cache</button>
+        <a class="button" href="/api/export/csv">Export CSV</a>
+        <a class="button" href="/api/export/json">Export JSON</a>
+      </div>
+    </header>
+
+    <section class="kpis" id="kpiGrid"></section>
+
+    <section class="controls card">
+      <div class="control-row">
+        <label>Filtre colonne
+          <input id="filterColumn" placeholder="ex: source_file">
+        </label>
+        <label>Valeur
+          <input id="filterValue" placeholder="texte à rechercher">
+        </label>
+        <button id="applyFilter" class="button primary">Filtrer</button>
+        <label>Recherche live
+          <input id="searchInput" placeholder="Rechercher dans tout le dataset">
+        </label>
+      </div>
+      <div class="control-row">
+        <label>Top colonne
+          <input id="topColumn" placeholder="ex: source_file">
+        </label>
+        <label>Top limit
+          <input id="topLimit" type="number" min="1" max="100" value="10">
+        </label>
+        <button id="loadTop" class="button">Charger top</button>
+        <label>Stat numérique
+          <input id="numericColumn" placeholder="ex: montant">
+        </label>
+        <button id="loadNumeric" class="button">Stats numériques</button>
+        <label>Colonne date
+          <input id="dateColumn" placeholder="ex: date">
+        </label>
+        <button id="loadDates" class="button">Stats dates</button>
+      </div>
+    </section>
+
+    <section class="dashboard-grid">
+      <article class="card">
+        <div class="card-head">
+          <h2>Résumé</h2>
+          <span id="loadedAt"></span>
+        </div>
+        <div id="summaryBox" class="mono small"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Top 10</h2>
+          <span id="topMeta"></span>
+        </div>
+        <div id="topBox"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Stats numériques</h2>
+          <span id="numericMeta"></span>
+        </div>
+        <div id="numericBox"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Graphique par fichier source</h2>
+        </div>
+        <canvas id="sourceChart" width="900" height="260"></canvas>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Graphique par feuille</h2>
+        </div>
+        <canvas id="sheetChart" width="900" height="260"></canvas>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Valeurs manquantes</h2>
+        </div>
+        <div id="missingBox"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Doublons</h2>
+        </div>
+        <div id="duplicateBox"></div>
+      </article>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Table paginée</h2>
+        <div class="pager">
+          <button id="prevPage" class="button">Précédent</button>
+          <span id="pageInfo"></span>
+          <button id="nextPage" class="button">Suivant</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Fichiers lus</h2>
+      </div>
+      <div id="filesBox"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Feuilles détectées</h2>
+      </div>
+      <div id="sheetsBox"></div>
+    </section>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
